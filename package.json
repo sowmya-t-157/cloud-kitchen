@@ -1,0 +1,15 @@
+{
+  "name": "cloud-kitchen",
+  "private": true,
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev --workspace=@cloud-kitchen/backend",
+    "dev:client": "npm run start --workspace=@cloud-kitchen/client",
+    "dev": "npm run dev:server",
+    "build:server": "npm run build --workspace=@cloud-kitchen/backend",
+    "typecheck:server": "npm run typecheck --workspace=@cloud-kitchen/backend"
+  }
+}
