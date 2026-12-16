@@ -1,0 +1,13 @@
+{
+  "primary": "#F4B400",
+  "primaryDark": "#C98A00",
+  "primaryLight": "#FFD666",
+  "background": "#FFFDF7",
+  "surface": "#FFFFFF",
+  "textPrimary": "#1F1F1F",
+  "textSecondary": "#5C5C5C",
+  "border": "#E6E0D4",
+  "error": "#D93025",
+  "white": "#FFFFFF",
+  "overlay": "#1F1F1F"
+}

@@ -1,0 +1,26 @@
+{
+  "fontFamily": {
+    "primary": "Poppins",
+    "fallback": "System"
+  },
+  "size": {
+    "title": 32,
+    "heading": 24,
+    "body": 16,
+    "label": 14,
+    "small": 12
+  },
+  "weight": {
+    "regular": "400",
+    "medium": "500",
+    "semibold": "600",
+    "bold": "700"
+  },
+  "lineHeight": {
+    "title": 40,
+    "heading": 32,
+    "body": 24,
+    "label": 20,
+    "small": 16
+  }
+}

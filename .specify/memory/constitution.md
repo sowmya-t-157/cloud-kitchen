@@ -309,5 +309,3 @@ firestore.indexes.json        # Declared Firestore query indexes
   PATCH for clarifications and non-semantic refinements.
 - All PRs and reviews MUST verify compliance with these principles; complexity MUST be
   justified against them.
-
-**Version**: 1.9.0 | **Ratified**: 2026-08-21 | **Last Amended**: 2026-09-08
