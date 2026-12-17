@@ -1,4 +1,39 @@
-export type AuthScreenName = 'splash' | 'signIn' | 'signUp';
+export type AuthScreenName = 'splash' | 'signIn' | 'signUp' | 'verifyEmail' | 'authenticated';
+
+export type RegistrationDetails = {
+  name: string;
+  phone: string;
+  email: string;
+  password: string;
+};
+
+export type AuthErrorCode =
+  | 'emailInvalid'
+  | 'emailDuplicate'
+  | 'phoneDuplicate'
+  | 'credentialsInvalid'
+  | 'emailNotVerified'
+  | 'tooManyAttempts'
+  | 'storeUnavailable'
+  | 'verificationRequired'
+  | 'networkUnavailable';
+
+export type AuthResult = {
+  ok: boolean;
+  code?: AuthErrorCode;
+  message?: string;
+};
+
+export type Session = {
+  uid: string;
+  email: string;
+  emailVerified: boolean;
+};
+
+export type SignInThrottleState = {
+  failedCount: number;
+  pauseUntil: number | null;
+};
 
 export type SignInFormState = {
   email: string;
