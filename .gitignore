@@ -4,6 +4,7 @@ node_modules/
 # Build
 dist/
 build/
+coverage/
 
 # Env
 .env
@@ -29,3 +30,6 @@ yarn-debug.log*
 yarn-error.log*
 .idea/
 .vscode/
+
+# Firebase / server build
+server/lib/
