@@ -108,3 +108,5 @@ As a new user, I can view a sign-up screen where I can enter my details to creat
 - This feature delivers UI only; form submission does not create accounts or authenticate users.
 - Supported platforms follow the project norm (mobile and web) as stated in the project constitution.
 - English is the language for all static labels and messages in this iteration.
+
+
