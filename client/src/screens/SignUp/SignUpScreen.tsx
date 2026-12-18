@@ -4,9 +4,18 @@ import { AuthLayout } from '../../components/AuthLayout';
 import { FormField } from '../../components/FormField';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { authContent } from '../../constants/authContent';
-import { SignUpErrors, SignUpFormState } from '../../types/auth.types';
+import { isAuthFailure } from '../../services/auth/authService';
+import {
+  AuthResult,
+  RegistrationDetails,
+  SignUpErrors,
+  SignUpFormState,
+} from '../../types/auth.types';
+import { messageForAuthCode } from '../../utils/authMessages';
 import {
   validateEmail,
+  validateName,
+  validatePasswordLength,
   validatePasswordMatch,
   validatePhone,
   validateRequired,
@@ -14,18 +23,20 @@ import {
 import { styles } from './SignUpScreen.styles';
 
 type SignUpScreenProps = {
-  onGoToSignIn: () => void;
+  onGoToSignIn: (email?: string) => void;
+  onSignUp?: (details: RegistrationDetails) => Promise<AuthResult>;
+  prefilledEmail?: string;
 };
 
-const initialForm: SignUpFormState = {
+const createForm = (email = ''): SignUpFormState => ({
   name: '',
   phone: '',
-  email: '',
+  email,
   password: '',
   confirmPassword: '',
   showPassword: false,
   showConfirmPassword: false,
-};
+});
 
 const initialErrors: SignUpErrors = {
   name: '',
@@ -36,9 +47,10 @@ const initialErrors: SignUpErrors = {
   form: '',
 };
 
-export const SignUpScreen = ({ onGoToSignIn }: SignUpScreenProps) => {
-  const [form, setForm] = useState<SignUpFormState>(initialForm);
+export const SignUpScreen = ({ onGoToSignIn, onSignUp, prefilledEmail = '' }: SignUpScreenProps) => {
+  const [form, setForm] = useState<SignUpFormState>(() => createForm(prefilledEmail));
   const [errors, setErrors] = useState<SignUpErrors>(initialErrors);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const handleChange = (field: keyof SignUpFormState, value: string | boolean): void => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -47,11 +59,23 @@ export const SignUpScreen = ({ onGoToSignIn }: SignUpScreenProps) => {
     }
   };
 
-  const handleSubmit = (): void => {
+  const handleNavigation = (): void => {
+    setForm(createForm());
+    setErrors(initialErrors);
+    onGoToSignIn();
+  };
+
+  const handleSubmit = async (): Promise<void> => {
+    if (isProcessing) {
+      return;
+    }
+
     const nextErrors: SignUpErrors = { ...initialErrors };
 
     if (!validateRequired(form.name)) {
       nextErrors.name = authContent.validation.nameRequired;
+    } else if (!validateName(form.name)) {
+      nextErrors.name = authContent.validation.nameInvalid;
     }
     if (!validateRequired(form.phone)) {
       nextErrors.phone = authContent.validation.phoneRequired;
@@ -65,6 +89,8 @@ export const SignUpScreen = ({ onGoToSignIn }: SignUpScreenProps) => {
     }
     if (!validateRequired(form.password)) {
       nextErrors.password = authContent.validation.passwordRequired;
+    } else if (!validatePasswordLength(form.password)) {
+      nextErrors.password = authContent.validation.passwordTooShort;
     }
     if (!validateRequired(form.confirmPassword)) {
       nextErrors.confirmPassword = authContent.validation.confirmPasswordRequired;
@@ -73,6 +99,32 @@ export const SignUpScreen = ({ onGoToSignIn }: SignUpScreenProps) => {
     }
 
     setErrors(nextErrors);
+    if (Object.values(nextErrors).some(Boolean) || !onSignUp) {
+      return;
+    }
+
+    setIsProcessing(true);
+    try {
+      const result = await onSignUp({
+        name: form.name,
+        phone: form.phone,
+        email: form.email,
+        password: form.password,
+      });
+      if (result.ok) {
+        setForm(createForm());
+        return;
+      }
+      if (result.code) {
+        const code = result.code;
+        setErrors((prev) => ({ ...prev, form: messageForAuthCode(code) }));
+      }
+    } catch (error) {
+      const code = isAuthFailure(error) ? error.code : 'storeUnavailable';
+      setErrors((prev) => ({ ...prev, form: messageForAuthCode(code) }));
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
   return (
@@ -131,10 +183,24 @@ export const SignUpScreen = ({ onGoToSignIn }: SignUpScreenProps) => {
         }
         testID="sign-up-confirm-password"
       />
-      <PrimaryButton label={authContent.signUp.submit} onPress={handleSubmit} testID="sign-up-submit" />
+      {errors.form ? (
+        <Text testID="sign-up-form-error" style={styles.formError}>
+          {errors.form}
+        </Text>
+      ) : null}
+      {isProcessing ? (
+        <Text testID="sign-up-processing" style={styles.processing}>
+          {authContent.validation.processing}
+        </Text>
+      ) : null}
+      <PrimaryButton
+        label={authContent.signUp.submit}
+        onPress={() => void handleSubmit()}
+        testID="sign-up-submit"
+      />
       <View style={styles.linkRow}>
         <Text style={styles.linkText}>{authContent.signUp.hasAccount} </Text>
-        <Pressable accessibilityRole="button" onPress={onGoToSignIn} testID="sign-up-to-sign-in">
+        <Pressable accessibilityRole="button" onPress={handleNavigation} testID="sign-up-to-sign-in">
           <Text style={styles.linkAction}>{authContent.signUp.signInLink}</Text>
         </Pressable>
       </View>
